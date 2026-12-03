@@ -149,12 +149,13 @@ Open `http://localhost:5173`. The original Streamlit entry points are retained t
 
 ### Deploy to Vercel
 
-This repository includes [vercel.json](./vercel.json), which builds the React client from `frontend/` and routes `/api/*` to the FastAPI function in `api/index.py`.
+This repository includes [vercel.json](./vercel.json), which configures Vercel Services: the React client is built from `frontend/` and `/api/*` is routed to the FastAPI application in `backend.py`.
 
 1. Import the repository into Vercel.
 2. Keep the project root as the repository root; do not set `frontend/` as the Vercel root directory.
-3. Deploy with the included configuration.
-4. Open the deployed URL and enter the OpenRouter key in the form.
+3. If Vercel asks for an application preset, choose `Services`.
+4. Deploy with the included configuration.
+5. Open the deployed URL and enter the OpenRouter key in the form.
 
 The Vercel function must have access to the Python dependencies listed in `requirements.txt`. CrewAI analysis can exceed the execution limits of lower Vercel plans because it runs several LLM calls; for production workloads, keep the React frontend on Vercel and move the Python API to a long-running service such as Azure App Service, Cloud Run, or Render, then configure the frontend API URL accordingly.
 
