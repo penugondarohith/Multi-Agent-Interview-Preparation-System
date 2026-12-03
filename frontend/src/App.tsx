@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 
 type Reports = Record<string, string>;
+type Provider = "groq" | "gemini" | "siliconflow";
 
 const reportLabels: Record<string, string> = {
   ats_analysis: "ATS analysis",
@@ -18,8 +19,10 @@ export default function App() {
   const [role, setRole] = useState("");
   const [company, setCompany] = useState("");
   const [jobDescription, setJobDescription] = useState("");
-  const [apiKey, setApiKey] = useState("");
-  const [model, setModel] = useState("openrouter/meta-llama/llama-3.3-70b-instruct");
+  const [provider, setProvider] = useState<Provider>("groq");
+  const [groqApiKey, setGroqApiKey] = useState("");
+  const [geminiApiKey, setGeminiApiKey] = useState("");
+  const [siliconFlowApiKey, setSiliconFlowApiKey] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [reports, setReports] = useState<Reports>({});
   const [loading, setLoading] = useState(false);
@@ -28,12 +31,13 @@ export default function App() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    if (!file || !role || !company || !jobDescription || !apiKey) {
+    const selectedApiKey = provider === "groq"
+      ? groqApiKey
+      : provider === "gemini"
+        ? geminiApiKey
+        : siliconFlowApiKey;
+    if (!file || !role || !company || !jobDescription || !selectedApiKey.trim()) {
       setError("Complete every field and select a PDF or DOCX resume.");
-      return;
-    }
-    if (!apiKey.trim().startsWith("sk-or-")) {
-      setError("Use an OpenRouter API key beginning with sk-or-.");
       return;
     }
 
@@ -42,14 +46,13 @@ export default function App() {
     form.append("role", role);
     form.append("company", company);
     form.append("job_description", jobDescription);
-    form.append("model", model);
-    form.append("api_key", apiKey.trim());
+    form.append("provider", provider);
+    form.append(`${provider}_api_key`, selectedApiKey.trim());
     setLoading(true);
     setReports({});
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "X-OpenRouter-Key": apiKey.trim() },
         body: form,
       });
       const payload = await response.json();
@@ -74,8 +77,10 @@ export default function App() {
         <div className="field-grid">
           <label>Target role<input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Software Engineer" /></label>
           <label>Company<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Example Corp" /></label>
-          <label>OpenRouter API key <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">Get an API key</a><input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-or-..." /></label>
-          <label>Model<select value={model} onChange={(e) => setModel(e.target.value)}><option>openrouter/meta-llama/llama-3.3-70b-instruct</option><option>openrouter/google/gemini-2.5-flash</option><option>openrouter/deepseek/deepseek-chat</option></select></label>
+          <label>Provider<select value={provider} onChange={(e) => setProvider(e.target.value as Provider)}><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="siliconflow">SiliconFlow</option></select></label>
+          {provider === "groq" && <label>Groq API key <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Get a key</a><input type="password" value={groqApiKey} onChange={(e) => setGroqApiKey(e.target.value)} placeholder="gsk_..." /></label>}
+          {provider === "gemini" && <label>Google Gemini API key <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Get a key</a><input type="password" value={geminiApiKey} onChange={(e) => setGeminiApiKey(e.target.value)} placeholder="AIza..." /></label>}
+          {provider === "siliconflow" && <label>SiliconFlow API key <a href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noreferrer">Get a key</a><input type="password" value={siliconFlowApiKey} onChange={(e) => setSiliconFlowApiKey(e.target.value)} placeholder="sk-..." /></label>}
         </div>
         <label>Resume<input type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
         <label>Job description<textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} rows={8} placeholder="Paste the complete job description..." /></label>
