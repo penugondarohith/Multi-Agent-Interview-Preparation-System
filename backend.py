@@ -1,6 +1,6 @@
 """FastAPI backend for the React interview-preparation client.
 
-The backend owns resume parsing and CrewAI execution. Keeping these concerns
+The backend owns resume parsing and OpenRouter agent execution. Keeping these concerns
 out of the browser prevents API keys and resume-processing logic from being
 embedded in the React bundle.
 """
@@ -11,7 +11,9 @@ import os
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Callable
+from typing import Callable
+
+import httpx
 
 from fastapi import FastAPI, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -59,17 +61,6 @@ def extract_resume(filename: str, content: bytes) -> str:
                 pass
 
 
-def make_llm(model: str, api_key: str) -> Any:
-    from crewai import LLM
-
-    return LLM(
-        model=model,
-        provider="openrouter",
-        api_key=api_key,
-        temperature=0.2,
-    )
-
-
 def run_agent(
     *,
     role: str,
@@ -80,18 +71,36 @@ def run_agent(
     model: str,
     api_key: str,
 ) -> str:
-    from crewai import Agent, Crew, Task
-
-    agent = Agent(
-        role=role,
-        goal=goal,
-        backstory=backstory,
-        llm=make_llm(model, api_key),
-        verbose=False,
-        allow_delegation=False,
+    model_name = model.removeprefix("openrouter/")
+    system_prompt = (
+        f"You are the {role}. Your goal is: {goal}\n"
+        f"Background: {backstory}\n"
+        f"Return the requested output as: {expected_output}."
     )
-    task = Task(description=prompt, expected_output=expected_output, agent=agent)
-    return str(Crew(agents=[agent], tasks=[task], verbose=False).kickoff())
+    response = httpx.post(
+        "https://openrouter.ai/api/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": os.getenv("APP_URL", "http://localhost:5173"),
+            "X-Title": "Interview Preparation Assistant",
+        },
+        json={
+            "model": model_name,
+            "temperature": 0.2,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
+        },
+        timeout=120.0,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    try:
+        return str(payload["choices"][0]["message"]["content"])
+    except (KeyError, IndexError, TypeError) as exc:
+        raise RuntimeError("OpenRouter returned an unexpected response.") from exc
 
 
 def build_phase_one(resume: str, role: str, company: str, jd: str, model: str, key: str) -> dict[str, str]:

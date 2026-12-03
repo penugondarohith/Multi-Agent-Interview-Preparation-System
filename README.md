@@ -128,7 +128,7 @@ This mode processes steps one by one, allowing users to watch the progress incre
 
 ## React + FastAPI version
 
-The project now includes a React/TypeScript frontend in `frontend/` and a FastAPI backend in `backend.py`. The backend keeps PDF/DOCX parsing and CrewAI execution on the server, while React provides the user interface.
+The project now includes a React/TypeScript frontend in `frontend/` and a FastAPI backend in `backend.py`. The backend keeps PDF/DOCX parsing and OpenRouter agent execution on the server, while React provides the user interface.
 
 Start the backend:
 
@@ -157,7 +157,7 @@ This repository includes [vercel.json](./vercel.json), which configures Vercel S
 4. Deploy with the included configuration.
 5. Open the deployed URL and enter the OpenRouter key in the form.
 
-The Vercel function must have access to the Python dependencies listed in `requirements.txt`. CrewAI analysis can exceed the execution limits of lower Vercel plans because it runs several LLM calls; for production workloads, keep the React frontend on Vercel and move the Python API to a long-running service such as Azure App Service, Cloud Run, or Render, then configure the frontend API URL accordingly.
+The Vercel function uses the lightweight Python dependencies listed in `requirements.txt`. The original Streamlit/CrewAI dependencies are preserved in `requirements-streamlit.txt` for the legacy Streamlit entry point.
 
 ### Prerequisites
 * Python 3.10 or higher
@@ -182,7 +182,7 @@ The Vercel function must have access to the Python dependencies listed in `requi
 
 3. **Install Dependencies**:
    ```bash
-   pip install -r requirements.txt
+   pip install -r requirements-streamlit.txt
    ```
 
 4. **Run the Streamlit App**:

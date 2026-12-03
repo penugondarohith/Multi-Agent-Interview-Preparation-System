@@ -1,8 +1,6 @@
-streamlit
-crewai
 pdfplumber
 python-docx
-nest-asyncio
 fastapi
 uvicorn[standard]
 python-multipart
+httpx
