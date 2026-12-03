@@ -15,8 +15,9 @@ from typing import Callable
 
 import httpx
 
-from fastapi import FastAPI, Header, HTTPException, Request, UploadFile
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.datastructures import UploadFile as StarletteUploadFile
 
 app = FastAPI(title="Interview Preparation API")
 app.add_middleware(
@@ -181,7 +182,8 @@ async def analyze(
     company = str(form.get("company", ""))
     job_description = str(form.get("job_description", ""))
     model = str(form.get("model", "openrouter/meta-llama/llama-3.3-70b-instruct"))
-    if not isinstance(resume, UploadFile):
+    # Request.form() returns Starlette's UploadFile implementation.
+    if not isinstance(resume, StarletteUploadFile):
         raise HTTPException(status_code=400, detail="A PDF or DOCX resume is required.")
     api_key = (x_openrouter_key or os.getenv("OPENROUTER_API_KEY", "")).strip()
     if not api_key:
