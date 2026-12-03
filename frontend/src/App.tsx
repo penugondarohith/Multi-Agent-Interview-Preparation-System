@@ -43,6 +43,7 @@ export default function App() {
     form.append("company", company);
     form.append("job_description", jobDescription);
     form.append("model", model);
+  form.append("api_key", apiKey.trim());
     setLoading(true);
     setReports({});
     try {

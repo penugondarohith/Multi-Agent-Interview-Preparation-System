@@ -201,7 +201,17 @@ async def analyze(
     # Request.form() returns Starlette's UploadFile implementation.
     if not isinstance(resume, StarletteUploadFile):
         raise HTTPException(status_code=400, detail="A PDF or DOCX resume is required.")
-    api_key = (x_openrouter_key or os.getenv("OPENROUTER_API_KEY", "")).strip()
+    # Send the key in the multipart form as well as the custom header. Some
+    # Vercel service/proxy configurations do not forward custom headers.
+    api_key = str(
+        form.get("api_key")
+        or x_openrouter_key
+        or os.getenv("OPENROUTER_API_KEY", "")
+    ).strip()
+    if api_key.lower().startswith("bearer "):
+        api_key = api_key[7:].strip()
+    if len(api_key) >= 2 and api_key[0] == api_key[-1] and api_key[0] in {"'", '"'}:
+        api_key = api_key[1:-1].strip()
     if not api_key:
         raise HTTPException(status_code=400, detail="An OpenRouter API key is required.")
     if not role.strip() or not company.strip() or not job_description.strip():
