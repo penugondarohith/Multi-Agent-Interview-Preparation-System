@@ -32,6 +32,10 @@ export default function App() {
       setError("Complete every field and select a PDF or DOCX resume.");
       return;
     }
+    if (!apiKey.trim().startsWith("sk-or-")) {
+      setError("Use an OpenRouter API key beginning with sk-or-.");
+      return;
+    }
 
     const form = new FormData();
     form.append("resume", file);

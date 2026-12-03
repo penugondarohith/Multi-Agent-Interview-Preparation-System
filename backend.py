@@ -96,7 +96,23 @@ def run_agent(
         },
         timeout=120.0,
     )
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 401:
+            raise HTTPException(
+                status_code=401,
+                detail="OpenRouter rejected the API key. Use an active OpenRouter key beginning with sk-or-v1-.",
+            ) from exc
+        if exc.response.status_code == 402:
+            raise HTTPException(
+                status_code=402,
+                detail="OpenRouter has no available credits for this API key.",
+            ) from exc
+        raise HTTPException(
+            status_code=502,
+            detail=f"OpenRouter request failed with status {exc.response.status_code}.",
+        ) from exc
     payload = response.json()
     try:
         return str(payload["choices"][0]["message"]["content"])
