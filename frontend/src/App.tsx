@@ -43,7 +43,7 @@ export default function App() {
     form.append("company", company);
     form.append("job_description", jobDescription);
     form.append("model", model);
-  form.append("api_key", apiKey.trim());
+    form.append("api_key", apiKey.trim());
     setLoading(true);
     setReports({});
     try {
@@ -74,7 +74,7 @@ export default function App() {
         <div className="field-grid">
           <label>Target role<input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Software Engineer" /></label>
           <label>Company<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Example Corp" /></label>
-          <label>OpenRouter API key<input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-or-..." /></label>
+          <label>OpenRouter API key <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">Get an API key</a><input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="sk-or-..." /></label>
           <label>Model<select value={model} onChange={(e) => setModel(e.target.value)}><option>openrouter/meta-llama/llama-3.3-70b-instruct</option><option>openrouter/google/gemini-2.5-flash</option><option>openrouter/deepseek/deepseek-chat</option></select></label>
         </div>
         <label>Resume<input type="file" accept=".pdf,.docx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
