@@ -49,7 +49,7 @@ export default function App() {
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "X-OpenRouter-Key": apiKey },
+        headers: { "X-OpenRouter-Key": apiKey.trim() },
         body: form,
       });
       const payload = await response.json();

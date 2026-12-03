@@ -102,7 +102,7 @@ def run_agent(
         if exc.response.status_code == 401:
             raise HTTPException(
                 status_code=401,
-                detail="OpenRouter rejected the API key. Use an active OpenRouter key beginning with sk-or-v1-.",
+                detail="OpenRouter rejected the API key. Use an active OpenRouter key beginning with sk-or-.",
             ) from exc
         if exc.response.status_code == 402:
             raise HTTPException(
